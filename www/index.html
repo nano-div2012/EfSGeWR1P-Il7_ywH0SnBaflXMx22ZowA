@@ -1,11 +1,479 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zvhyr Bypass</title>
+<style>
+  :root{
+    --bg-1:#04070f;
+    --bg-2:#0a1430;
+    --bg-3:#0f1d4a;
+    --glass:rgba(255,255,255,.06);
+    --glass-strong:rgba(255,255,255,.10);
+    --stroke:rgba(255,255,255,.14);
+    --stroke-strong:rgba(255,255,255,.28);
+    --text:#f4f7ff;
+    --muted:rgba(244,247,255,.62);
+    --dim:rgba(244,247,255,.42);
+    --accent:#5cc8ff;
+    --accent-2:#8fdbff;
+    --danger:#ff7a95;
+    --ok:#7dffb8;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1200px 800px at 15% -10%, #12336b 0%, transparent 55%),
+      radial-gradient(900px 700px at 110% 15%, #0a1a44 0%, transparent 55%),
+      linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 55%, #04060f 100%);
+    color:var(--text);
+    display:grid;
+    place-items:center;
+    padding:24px;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+    position:relative;
+    min-height:100vh;
+  }
+
+  /* ---- Moving blobs ---- */
+  .blobs{
+    position:fixed; inset:0; pointer-events:none; z-index:0;
+    filter:blur(60px);
+    opacity:.9;
+  }
+  .blob{
+    position:absolute;
+    border-radius:50%;
+    mix-blend-mode:screen;
+    will-change:transform;
+  }
+  .blob.b1{
+    width:520px;height:520px;
+    background:radial-gradient(circle at 30% 30%, #2e7cff 0%, #1a4bd1 45%, transparent 70%);
+    top:-140px; left:-120px;
+    animation:drift1 22s ease-in-out infinite alternate;
+  }
+  .blob.b2{
+    width:480px;height:480px;
+    background:radial-gradient(circle at 60% 40%, #5cc8ff 0%, #2b6bff 45%, transparent 70%);
+    bottom:-160px; right:-140px;
+    animation:drift2 26s ease-in-out infinite alternate;
+  }
+  .blob.b3{
+    width:380px;height:380px;
+    background:radial-gradient(circle at 50% 50%, #8fdbff 0%, #4b7bff 50%, transparent 72%);
+    top:35%; left:55%;
+    animation:drift3 30s ease-in-out infinite alternate;
+    opacity:.65;
+  }
+  .blob.b4{
+    width:300px;height:300px;
+    background:radial-gradient(circle at 50% 50%, #1a4bd1 0%, transparent 70%);
+    top:55%; left:10%;
+    animation:drift4 24s ease-in-out infinite alternate;
+    opacity:.7;
+  }
+  @keyframes drift1{
+    0%{transform:translate(0,0) scale(1)}
+    50%{transform:translate(120px,80px) scale(1.1)}
+    100%{transform:translate(-40px,140px) scale(.95)}
+  }
+  @keyframes drift2{
+    0%{transform:translate(0,0) scale(1)}
+    50%{transform:translate(-140px,-90px) scale(1.15)}
+    100%{transform:translate(60px,-140px) scale(.9)}
+  }
+  @keyframes drift3{
+    0%{transform:translate(0,0) scale(1)}
+    50%{transform:translate(-180px,120px) scale(1.2)}
+    100%{transform:translate(80px,-60px) scale(.85)}
+  }
+  @keyframes drift4{
+    0%{transform:translate(0,0) scale(1)}
+    50%{transform:translate(160px,-120px) scale(1.1)}
+    100%{transform:translate(-60px,80px) scale(1)}
+  }
+
+  /* ---- Glass card ---- */
+  .card{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:400px;
+    background:linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+    border:1px solid var(--stroke);
+    border-radius:20px;
+    padding:30px 26px 26px;
+    backdrop-filter:blur(22px) saturate(140%);
+    -webkit-backdrop-filter:blur(22px) saturate(140%);
+    box-shadow:
+      0 30px 80px -20px rgba(0,0,0,.7),
+      0 0 0 1px rgba(255,255,255,.04) inset,
+      0 1px 0 rgba(255,255,255,.18) inset;
+  }
+  .card::before{
+    content:"";
+    position:absolute; inset:0;
+    border-radius:20px;
+    padding:1px;
+    background:linear-gradient(140deg, rgba(255,255,255,.35), rgba(255,255,255,0) 35%, rgba(255,255,255,0) 65%, rgba(255,255,255,.18));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;
+            mask-composite:exclude;
+    pointer-events:none;
+  }
+
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+  .brand svg{width:28px;height:28px;flex:none;filter:drop-shadow(0 0 8px rgba(92,200,255,.5))}
+  .brand span{font-size:14px;font-weight:600;letter-spacing:.02em}
+  .brand span b{color:var(--accent);font-weight:700}
+
+  /* ---- LANDING ---- */
+  #landingView{display:block}
+  .hero{text-align:center;padding:8px 0 4px}
+  .hero .logo-lg{
+    width:72px;height:72px;margin:0 auto 20px;
+    border-radius:20px;
+    background:linear-gradient(160deg, rgba(92,200,255,.22), rgba(92,200,255,.04));
+    border:1px solid var(--stroke-strong);
+    display:grid;place-items:center;
+    box-shadow:
+      0 12px 40px -12px rgba(92,200,255,.55),
+      0 1px 0 rgba(255,255,255,.25) inset;
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+  }
+  .hero .logo-lg svg{width:38px;height:38px;filter:drop-shadow(0 0 10px rgba(92,200,255,.7))}
+  .hero h1{
+    font-size:32px;line-height:1.1;margin:0 0 10px;
+    font-weight:700;letter-spacing:-.02em;
+    text-shadow:0 2px 20px rgba(92,200,255,.25);
+  }
+  .hero h1 b{
+    color:var(--accent);
+    font-weight:700;
+  }
+  .hero .tagline{
+    font-size:14px;color:var(--muted);margin:0 0 22px;line-height:1.55;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:24px}
+  .chip{
+    font-size:12px;color:var(--muted);
+    background:rgba(255,255,255,.06);
+    border:1px solid var(--stroke);
+    padding:5px 10px;
+    border-radius:99px;
+    letter-spacing:.01em;
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+  }
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:24px}
+  .stat{
+    background:rgba(255,255,255,.05);
+    border:1px solid var(--stroke);
+    border-radius:12px;
+    padding:12px 8px;text-align:center;
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+  }
+  .stat b{display:block;font-size:16px;color:var(--accent);font-weight:700;margin-bottom:2px}
+  .stat span{font-size:12px;color:var(--muted)}
+
+  button{
+    width:100%;height:44px;border:0;border-radius:12px;
+    background:linear-gradient(180deg, var(--accent) 0%, #3aa9ea 100%);
+    color:#04121f;
+    font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.01em;
+    cursor:pointer;
+    transition:transform .08s, box-shadow .2s, opacity .15s, filter .15s;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    box-shadow:
+      0 10px 24px -8px rgba(92,200,255,.55),
+      0 1px 0 rgba(255,255,255,.5) inset;
+  }
+  button:hover:not(:disabled){filter:brightness(1.08);box-shadow:0 14px 30px -8px rgba(92,200,255,.7), 0 1px 0 rgba(255,255,255,.6) inset}
+  button:active:not(:disabled){transform:scale(.98)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .btn-ghost{
+    background:rgba(255,255,255,.06);
+    color:var(--text);
+    border:1px solid var(--stroke);
+    margin-top:10px;
+    box-shadow:none;
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+  }
+  .btn-ghost:hover:not(:disabled){
+    background:rgba(255,255,255,.12);
+    box-shadow:none;
+    filter:none;
+  }
+
+  /* ---- FORM ---- */
+  #formView{display:none}
+  h1.title{font-size:24px;line-height:1.2;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+  .sub{font-size:14px;color:var(--muted);margin:0 0 22px;line-height:1.55}
+  .field{margin-bottom:6px}
+  label{
+    display:block;font-size:12px;font-weight:600;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:8px;
+  }
+  input[type="url"]{
+    width:100%;height:44px;
+    background:rgba(255,255,255,.05);
+    border:1px solid var(--stroke);
+    border-radius:12px;
+    padding:0 14px;
+    color:var(--text);
+    font-size:14px;font-family:inherit;
+    outline:none;
+    transition:border-color .15s, box-shadow .15s, background .15s;
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+  }
+  input[type="url"]::placeholder{color:var(--dim)}
+  input[type="url"]:focus{
+    border-color:var(--accent);
+    background:rgba(255,255,255,.08);
+    box-shadow:0 0 0 3px rgba(92,200,255,.22);
+  }
+  input[type="url"].invalid{
+    border-color:var(--danger);
+    box-shadow:0 0 0 3px rgba(255,122,149,.18);
+  }
+  .error{
+    min-height:16px;font-size:12px;color:var(--danger);
+    margin:6px 2px 0;opacity:0;transition:opacity .15s;
+  }
+  .error.show{opacity:1}
+
+  /* ---- SUCCESS ---- */
+  #successView{display:none;text-align:center;padding:8px 0 4px}
+  #successView.show{display:block}
+  .success .icon{
+    width:56px;height:56px;margin:0 auto 16px;border-radius:50%;
+    background:rgba(125,255,184,.12);
+    border:1px solid rgba(125,255,184,.4);
+    display:grid;place-items:center;
+    animation:pop .35s cubic-bezier(.2,1.4,.4,1);
+    box-shadow:0 0 30px -6px rgba(125,255,184,.5);
+  }
+  .success .icon svg{width:24px;height:24px}
+  .success h2{font-size:20px;margin:0 0 8px;font-weight:700}
+  .success p{font-size:14px;color:var(--muted);margin:0 0 18px;line-height:1.5}
+  .success p b{color:var(--text)}
+  .bar{height:4px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg, var(--accent), #8fdbff);border-radius:99px;transition:width linear;box-shadow:0 0 12px rgba(92,200,255,.7)}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+  .foot{margin-top:18px;font-size:12px;color:var(--dim);text-align:center;line-height:1.5}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .blobs{display:none}
+  }
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+
+<div class="blobs" aria-hidden="true">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="blob b4"></div>
+</div>
+
+<main class="card">
+
+  <!-- LANDING VIEW -->
+  <section id="landingView">
+    <div class="hero">
+      <div class="logo-lg">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M6 16h20M16 6l10 10-10 10" stroke="#5cc8ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1>Zvhyr <b>Bypass</b></h1>
+      <p class="tagline">Lewati link shortener dalam satu ketukan. Cepat, bersih, tanpa ribet.</p>
+    </div>
+
+    <div class="chips" aria-label="Didukung untuk">
+      <span class="chip">sfl</span>
+      <span class="chip">semawur</span>
+      <span class="chip">safelinku</span>
+      <span class="chip">sub2unlock</span>
+      <span class="chip">lootlabs</span>
+      <span class="chip">+20 lainnya</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>20+</b><span>Layanan</span></div>
+      <div class="stat"><b>&lt;3s</b><span>Redirect</span></div>
+      <div class="stat"><b>100%</b><span>Gratis</span></div>
+    </div>
+
+    <button type="button" id="enterBtn">Masuk Menu Bypass</button>
+    <p class="foot">Gunakan hanya untuk link yang sah dan berhak kamu akses.</p>
+  </section>
+
+  <!-- FORM VIEW -->
+  <section id="formView">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="28" height="28" rx="8" fill="rgba(92,200,255,.12)" stroke="#5cc8ff" stroke-width="1.5"/>
+        <path d="M11 21l10-10M13 11h8v8" stroke="#5cc8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Zvhyr <b>Bypass</b></span>
+    </div>
+
+    <h1 class="title">Bypass Link</h1>
+    <p class="sub">Tempel link shortener (sfl, semawur, safelinku, sub2unlock, lootlabs, dll). Zvhyr akan meneruskan ke tujuan aslinya.</p>
+
+    <form id="linkForm" novalidate>
+      <div class="field">
+        <label for="url">Link Shortener</label>
+        <input id="url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://sfl.gl/xxxxx" aria-describedby="urlError">
+        <p class="error" id="urlError" role="alert" aria-live="polite"></p>
+      </div>
+      <button type="submit" id="submitBtn">Bypass Sekarang</button>
+      <button type="button" class="btn-ghost" id="backBtn">Kembali ke Menu</button>
+    </form>
+  </section>
+
+  <!-- SUCCESS VIEW -->
+  <section id="successView" class="success" aria-live="polite">
+    <div class="icon">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5 13l4 4L19 7" stroke="#7dffb8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2>Link Dibuka</h2>
+    <p>Mengalihkan ke <b id="destHost">tujuan</b> dalam <b id="countdown">3</b> detik…</p>
+    <div class="bar"><i id="progress"></i></div>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const REDIRECT_DELAY = 3000;
+  const VERIFY_DELAY   = 500;
+
+  const landingView = document.getElementById('landingView');
+  const formView    = document.getElementById('formView');
+  const successView = document.getElementById('successView');
+
+  const enterBtn    = document.getElementById('enterBtn');
+  const backBtn     = document.getElementById('backBtn');
+
+  const form        = document.getElementById('linkForm');
+  const input       = document.getElementById('url');
+  const errorEl     = document.getElementById('urlError');
+  const submitBtn   = document.getElementById('submitBtn');
+  const destHost    = document.getElementById('destHost');
+  const countdownEl = document.getElementById('countdown');
+  const progress    = document.getElementById('progress');
+
+  const SHORTENERS = [
+    'sfl.gl','sfl.click','semawur.com','safelinku.com','safelinku.net',
+    'sub2unlock.com','sub2unlock.net','lootlabs.gg','loot-link.com',
+    'linkvertise.com','shrinkme.io','ouo.io','ouo.press','adf.ly',
+    'bit.ly','tinyurl.com','rebrand.ly','cutt.ly','shorturl.at'
+  ];
+
+  function show(view) {
+    landingView.style.display = 'none';
+    formView.style.display    = 'none';
+    successView.classList.remove('show');
+    if (view === 'landing') landingView.style.display = 'block';
+    if (view === 'form')    formView.style.display    = 'block';
+    if (view === 'success') successView.classList.add('show');
+  }
+
+  enterBtn.addEventListener('click', function () {
+    show('form');
+    setTimeout(function () { input.focus(); }, 60);
+  });
+
+  backBtn.addEventListener('click', function () {
+    setError('');
+    input.value = '';
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Bypass Sekarang';
+    show('landing');
+  });
+
+  function setError(msg) {
+    errorEl.textContent = msg;
+    errorEl.classList.toggle('show', Boolean(msg));
+    input.classList.toggle('invalid', Boolean(msg));
+    input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  }
+
+  function validate(raw) {
+    const v = String(raw || '').trim();
+    if (!v) return { ok: false, msg: 'Link wajib diisi.' };
+    let parsed;
+    try { parsed = new URL(v); }
+    catch (e) { return { ok: false, msg: 'Format link tidak valid. Contoh: https://sfl.gl/abc123' }; }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:')
+      return { ok: false, msg: 'Link harus diawali http:// atau https://' };
+    if (!parsed.hostname || parsed.hostname.indexOf('.') === -1)
+      return { ok: false, msg: 'Nama domain tidak dikenali.' };
+    return { ok: true, url: parsed.href, host: parsed.hostname };
+  }
+
+  function isShortener(host) {
+    return SHORTENERS.some(function (s) { return host === s || host.endsWith('.' + s); });
+  }
+
+  input.addEventListener('blur', function () {
+    if (input.value.trim() === '') { setError(''); return; }
+    const r = validate(input.value);
+    setError(r.ok ? '' : r.msg);
+  });
+
+  input.addEventListener('input', function () {
+    if (errorEl.classList.contains('show')) setError('');
+  });
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    const r = validate(input.value);
+    if (!r.ok) { setError(r.msg); input.focus(); return; }
+    setError('');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Memproses…';
+    setTimeout(function () { startRedirect(r.url, r.host); }, VERIFY_DELAY);
+  });
+
+  function startRedirect(url, host) {
+    show('success');
+    destHost.textContent = host;
+
+    const delay = isShortener(host) ? REDIRECT_DELAY : 1500;
+    let remaining = delay;
+    countdownEl.textContent = String(Math.ceil(remaining / 1000));
+
+    progress.style.width = '0%';
+    progress.style.transitionDuration = delay + 'ms';
+    requestAnimationFrame(function () { progress.style.width = '100%'; });
+
+    const timer = setInterval(function () {
+      remaining -= 1000;
+      countdownEl.textContent = String(Math.max(0, Math.ceil(remaining / 1000)));
+      if (remaining <= 0) {
+        clearInterval(timer);
+        window.location.href = url;
+      }
+    }, 1000);
+  }
+})();
+</script>
 </body>
 </html>
